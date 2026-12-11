@@ -10,15 +10,10 @@
 \title{BD-PhishNet: A Localized Dataset and Comparative Analysis for Phishing URL Detection}
 
 \author{
-\IEEEauthorblockN{Md. Imrul Kayes}
+\IEEEauthorblockN{Md. Imrul Kayes \quad and \quad Md. Shareare Pervez Opi}
 \IEEEauthorblockA{Department of Computer Science and Engineering\\
 American International University--Bangladesh (AIUB), Dhaka, Bangladesh\\
-22-49840-3@student.aiub.edu}
-\and
-\IEEEauthorblockN{Md. Shareare Pervez Opi}
-\IEEEauthorblockA{Department of Computer Science and Engineering\\
-American International University--Bangladesh (AIUB), Dhaka, Bangladesh\\
-23-51130-1@student.aiub.edu}
+22-49840-3@student.aiub.edu, 23-51130-1@student.aiub.edu}
 }
 
 \maketitle
@@ -60,9 +55,9 @@ judgment happens in a second or two. Phishing succeeds on exactly that margin.
 Machine learning detectors for phishing URLs are not new. Garera et al. showed
 back in 2007 that URL structure alone carries usable signal \cite{garera2007},
 and Ma et al. argued two years later that learned models could move beyond
-blacklists \cite{ma2009}. What is missing, at least for Bangladesh, is data
-that says which phishing URLs are aimed at Bangladeshi users in the first
-place. Global feeds list hundreds of thousands of active phishing links, but
+blacklists \cite{ma2009}. What is still thin, at least for Bangladesh, is openly
+reproducible data that says which phishing URLs in public feeds are aimed at
+Bangladeshi users in the first place. Global feeds list hundreds of thousands of active phishing links, but
 they do not label the target country. A detector trained and tested on such a
 feed may never be evaluated on a page imitating a local bank, a \texttt{.gov.bd}
 service, or a local e-commerce brand.
@@ -116,8 +111,21 @@ come from community and industry feeds of the kind PhishTank pioneered
 \cite{phishtank} and OpenPhish maintains \cite{openphish}. In Bangladesh,
 Hassan et al. recently applied an ensemble stacking model to phishing site
 detection at ICCIT 2024 \cite{hassan2024}, but they trained on the UCI
-dataset; to our knowledge no published dataset isolates Bangladesh-targeted
-phishing URLs, which is the gap we address.
+dataset. Closer to our aim, Chowdhury et al. released PhishBD\_2026
+\cite{phishbd2026}, a Bangladesh-focused corpus of 131,167 URLs (91,817
+phishing, 39,350 legitimate) with 73 engineered features, built from four
+unnamed threat-intelligence feeds and incident records supplied by a partner
+financial institution. That is a substantially larger resource than ours, and
+its access to institutional incident data is exactly what public feeds lack.
+Our work differs in kind rather than scale. BD-PhishNet is assembled only
+from named public feeds, with the collection and localization-flagging
+process released end to end, so anyone can repeat it; it keeps a flagged
+localized subset inside a balanced general corpus, which lets us measure how
+little Bangladesh-targeted material global feeds actually contain; and it
+reports a host-only control that exposes how much of the usual full-URL score
+is collection bias. The two datasets are complementary: PhishBD\_2026 shows
+what institutional data can provide, while ours documents what a student
+team can and cannot recover from public sources alone.
 
 \section{Dataset Construction}
 
@@ -207,7 +215,7 @@ recall, F1, and ROC AUC on the held-out test set.
 Three settings were run. The \emph{main} setting trains and tests on the full
 12,000 URLs. The \emph{localized} setting uses only the 1,038 flagged URLs.
 The \emph{host-only} setting drops every path, query, and whole-URL feature,
-leaving 15 host-level features; this is our control for collection bias.
+leaving 14 host-level features; this is our control for collection bias.
 Finally, a \emph{generalization} setting trains on the 10,962 non-localized
 URLs and tests on all 1,038 localized ones, which mimics deploying a global
 detector in Bangladesh without local training data.
@@ -252,7 +260,7 @@ accuracy, is our estimate of how much the full-URL score is inflated by
 collection bias in this dataset.
 
 \begin{table}[t]
-\caption{Host-only features (15), same test split}
+\caption{Host-only features (14), same test split}
 \label{tab:host}
 \centering
 \begin{tabular}{lrrrrr}
@@ -305,6 +313,9 @@ likely to meet a fake mobile-banking page through a forwarded message than
 through anything these feeds capture. Building a genuinely localized dataset
 will probably require collecting reported URLs from local sources---banks,
 the national CERT, university IT teams---with appropriate permission.
+PhishBD\_2026 \cite{phishbd2026} supports this reading from the other side:
+its phishing class depends in part on incident records from a partner
+financial institution, a source no public feed reproduces.
 % AUTHOR CHECK: decide whether to approach AIUB IT / BGD e-GOV CIRT for
 % reported URLs before the next revision.
 
@@ -332,7 +343,9 @@ collection process documented end to end. Standard classifiers perform well,
 but the honest headline is the host-only result---XGBoost at 95.08\%
 accuracy---together with the finding that localized phishing is scarce in
 global feeds. We hope the dataset gives other Bangladeshi researchers a
-starting point that does not require pretending the UCI corpus is local data.
+reproducible public-feed starting point, complementary to larger
+institution-fed corpora such as PhishBD\_2026 \cite{phishbd2026}, that does
+not require pretending the UCI corpus is local data.
 Next steps are path-bearing legitimate URLs, a temporal evaluation split, and
 locally reported phishing URLs collected with permission.
 
@@ -353,6 +366,7 @@ locally reported phishing URLs collected with permission.
 \bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
 \bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: a scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
 \bibitem{tranco2019} V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczynski, and W. Joosen, ``Tranco: a research-oriented top sites ranking hardened against manipulation,'' in \emph{Proc. 26th Annual Network and Distributed System Security Symposium (NDSS)}, 2019, doi: 10.14722/ndss.2019.23386.
+\bibitem{phishbd2026} A. P. Chowdhury, M. M. R. Khan, and F. Nur, ``PhishBD\_2026,'' Mendeley Data, version 2, Sep. 2026, doi: 10.17632/8d6zsfwc7z.2.
 \bibitem{phishtank} Cisco Talos Intelligence Group, ``PhishTank,'' community phishing-site database. [Online]. Available: https://www.phishtank.com
 \bibitem{openphish} OpenPhish, ``OpenPhish phishing feed.'' [Online]. Available: https://openphish.com
 \end{thebibliography}
