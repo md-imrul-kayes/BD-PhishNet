@@ -1,0 +1,750 @@
+{
+  "main": {
+    "tag": "main",
+    "n_total": 12000,
+    "n_train": 9600,
+    "n_test": 2400,
+    "features": [
+      "url_length",
+      "host_length",
+      "path_length",
+      "query_length",
+      "num_dots_host",
+      "num_subdomains",
+      "num_hyphens_host",
+      "num_hyphens_url",
+      "num_digits",
+      "digit_ratio",
+      "letter_ratio",
+      "num_special_chars",
+      "has_at",
+      "has_ip_host",
+      "is_https",
+      "has_port",
+      "path_depth",
+      "num_query_params",
+      "has_double_slash_path",
+      "tld_length",
+      "suspicious_tld",
+      "bd_tld",
+      "host_entropy",
+      "url_entropy",
+      "longest_label_len",
+      "brand_in_host",
+      "brand_in_url_not_host",
+      "keyword_count",
+      "has_login_keyword",
+      "num_underscores",
+      "num_percent",
+      "num_equals",
+      "vowel_ratio_host"
+    ],
+    "models": {
+      "Logistic Regression": {
+        "accuracy": 0.9908333333333333,
+        "precision": 1.0,
+        "recall": 0.9816666666666667,
+        "f1": 0.990748528174937,
+        "auc": 0.9990513888888888,
+        "cv_f1_mean": 0.9887521548704502,
+        "cv_f1_std": 0.0014718602228523975,
+        "confusion_matrix": [
+          [
+            1200,
+            0
+          ],
+          [
+            22,
+            1178
+          ]
+        ]
+      },
+      "Naive Bayes": {
+        "accuracy": 0.9983333333333333,
+        "precision": 0.9966777408637874,
+        "recall": 1.0,
+        "f1": 0.9983361064891847,
+        "auc": 0.9991666666666666,
+        "cv_f1_mean": 0.9975074633202828,
+        "cv_f1_std": 0.0011076998940470774,
+        "confusion_matrix": [
+          [
+            1196,
+            4
+          ],
+          [
+            0,
+            1200
+          ]
+        ]
+      },
+      "SVM (RBF)": {
+        "accuracy": 0.9941666666666666,
+        "precision": 0.995819397993311,
+        "recall": 0.9925,
+        "f1": 0.9941569282136895,
+        "auc": 0.99903125,
+        "cv_f1_mean": 0.9926838270751486,
+        "cv_f1_std": 0.0024533712450779993,
+        "confusion_matrix": [
+          [
+            1195,
+            5
+          ],
+          [
+            9,
+            1191
+          ]
+        ]
+      },
+      "Random Forest": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "auc": 1.0,
+        "cv_f1_mean": 0.9992719705974974,
+        "cv_f1_std": 0.0007779348316962817,
+        "confusion_matrix": [
+          [
+            1200,
+            0
+          ],
+          [
+            0,
+            1200
+          ]
+        ]
+      },
+      "Gradient Boosting": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "auc": 1.0,
+        "cv_f1_mean": 1.0,
+        "cv_f1_std": 0.0,
+        "confusion_matrix": [
+          [
+            1200,
+            0
+          ],
+          [
+            0,
+            1200
+          ]
+        ]
+      },
+      "XGBoost": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "auc": 1.0,
+        "cv_f1_mean": 0.9996870109546165,
+        "cv_f1_std": 0.0006259780907668322,
+        "confusion_matrix": [
+          [
+            1200,
+            0
+          ],
+          [
+            0,
+            1200
+          ]
+        ]
+      }
+    },
+    "best_model_by_f1": "Random Forest",
+    "rf_feature_importance": [
+      [
+        "path_length",
+        0.22740538293759363
+      ],
+      [
+        "url_length",
+        0.16346738244972445
+      ],
+      [
+        "path_depth",
+        0.11601690311360119
+      ],
+      [
+        "num_special_chars",
+        0.10473208391446032
+      ],
+      [
+        "url_entropy",
+        0.0907476439403604
+      ],
+      [
+        "num_digits",
+        0.03969707123757499
+      ],
+      [
+        "digit_ratio",
+        0.03932018361403214
+      ],
+      [
+        "num_subdomains",
+        0.03855192378003452
+      ],
+      [
+        "num_dots_host",
+        0.03523511148262467
+      ],
+      [
+        "letter_ratio",
+        0.030438416161086577
+      ],
+      [
+        "host_entropy",
+        0.02406082500987129
+      ],
+      [
+        "num_hyphens_url",
+        0.01985116904492013
+      ],
+      [
+        "host_length",
+        0.018315216608640265
+      ],
+      [
+        "is_https",
+        0.014033258811342587
+      ],
+      [
+        "longest_label_len",
+        0.012795912392271427
+      ],
+      [
+        "vowel_ratio_host",
+        0.005748233607682459
+      ],
+      [
+        "num_hyphens_host",
+        0.005618396424735189
+      ],
+      [
+        "keyword_count",
+        0.002624671752665899
+      ],
+      [
+        "num_equals",
+        0.002434646570175643
+      ],
+      [
+        "num_query_params",
+        0.0019710492892787788
+      ],
+      [
+        "suspicious_tld",
+        0.0017229677496766016
+      ],
+      [
+        "query_length",
+        0.001540208789211496
+      ],
+      [
+        "has_login_keyword",
+        0.0010964770458583755
+      ],
+      [
+        "tld_length",
+        0.0010469577955959635
+      ],
+      [
+        "bd_tld",
+        0.0008696337495718707
+      ],
+      [
+        "num_underscores",
+        0.0002979889812408967
+      ],
+      [
+        "brand_in_host",
+        0.00011867435930041683
+      ],
+      [
+        "brand_in_url_not_host",
+        0.00010548565296812584
+      ],
+      [
+        "has_at",
+        5.027271846839849e-05
+      ],
+      [
+        "has_ip_host",
+        3.901684438766498e-05
+      ],
+      [
+        "num_percent",
+        3.3759270484144075e-05
+      ],
+      [
+        "has_port",
+        1.3074900559501343e-05
+      ],
+      [
+        "has_double_slash_path",
+        0.0
+      ]
+    ],
+    "localized_test_slice": {
+      "model": "Random Forest",
+      "n_localized_test": 214,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "recall": 1.0
+    }
+  },
+  "bd_localized": {
+    "tag": "bd_localized",
+    "n_total": 1038,
+    "n_train": 830,
+    "n_test": 208,
+    "features": [
+      "url_length",
+      "host_length",
+      "path_length",
+      "query_length",
+      "num_dots_host",
+      "num_subdomains",
+      "num_hyphens_host",
+      "num_hyphens_url",
+      "num_digits",
+      "digit_ratio",
+      "letter_ratio",
+      "num_special_chars",
+      "has_at",
+      "has_ip_host",
+      "is_https",
+      "has_port",
+      "path_depth",
+      "num_query_params",
+      "has_double_slash_path",
+      "tld_length",
+      "suspicious_tld",
+      "bd_tld",
+      "host_entropy",
+      "url_entropy",
+      "longest_label_len",
+      "brand_in_host",
+      "brand_in_url_not_host",
+      "keyword_count",
+      "has_login_keyword",
+      "num_underscores",
+      "num_percent",
+      "num_equals",
+      "vowel_ratio_host"
+    ],
+    "models": {
+      "Logistic Regression": {
+        "accuracy": 0.9855769230769231,
+        "precision": 1.0,
+        "recall": 0.9655172413793104,
+        "f1": 0.9824561403508771,
+        "auc": 0.9996200246983946,
+        "cv_f1_mean": 0.9806683332286783,
+        "cv_f1_std": 0.01336708049224082,
+        "confusion_matrix": [
+          [
+            121,
+            0
+          ],
+          [
+            3,
+            84
+          ]
+        ]
+      },
+      "Naive Bayes": {
+        "accuracy": 0.9951923076923077,
+        "precision": 0.9886363636363636,
+        "recall": 1.0,
+        "f1": 0.9942857142857143,
+        "auc": 0.9958677685950413,
+        "cv_f1_mean": 0.9914876490416059,
+        "cv_f1_std": 0.006827740377665923,
+        "confusion_matrix": [
+          [
+            120,
+            1
+          ],
+          [
+            0,
+            87
+          ]
+        ]
+      },
+      "SVM (RBF)": {
+        "accuracy": 0.9951923076923077,
+        "precision": 1.0,
+        "recall": 0.9885057471264368,
+        "f1": 0.9942196531791907,
+        "auc": 0.999430037047592,
+        "cv_f1_mean": 0.9911969986054953,
+        "cv_f1_std": 0.007275697016221463,
+        "confusion_matrix": [
+          [
+            121,
+            0
+          ],
+          [
+            1,
+            86
+          ]
+        ]
+      },
+      "Random Forest": {
+        "accuracy": 0.9951923076923077,
+        "precision": 1.0,
+        "recall": 0.9885057471264368,
+        "f1": 0.9942196531791907,
+        "auc": 1.0,
+        "cv_f1_mean": 0.9943661971830986,
+        "cv_f1_std": 0.011267605633802802,
+        "confusion_matrix": [
+          [
+            121,
+            0
+          ],
+          [
+            1,
+            86
+          ]
+        ]
+      },
+      "Gradient Boosting": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "auc": 1.0,
+        "cv_f1_mean": 0.9958041958041959,
+        "cv_f1_std": 0.008391608391608374,
+        "confusion_matrix": [
+          [
+            121,
+            0
+          ],
+          [
+            0,
+            87
+          ]
+        ]
+      },
+      "XGBoost": {
+        "accuracy": 0.9951923076923077,
+        "precision": 1.0,
+        "recall": 0.9885057471264368,
+        "f1": 0.9942196531791907,
+        "auc": 1.0,
+        "cv_f1_mean": 0.9970588235294118,
+        "cv_f1_std": 0.00588235294117645,
+        "confusion_matrix": [
+          [
+            121,
+            0
+          ],
+          [
+            1,
+            86
+          ]
+        ]
+      }
+    },
+    "best_model_by_f1": "Gradient Boosting",
+    "rf_feature_importance": [
+      [
+        "path_length",
+        0.21882539314830868
+      ],
+      [
+        "url_length",
+        0.14692713263319548
+      ],
+      [
+        "num_special_chars",
+        0.1284883241625392
+      ],
+      [
+        "num_subdomains",
+        0.0853452398180247
+      ],
+      [
+        "num_dots_host",
+        0.07773708387034366
+      ],
+      [
+        "path_depth",
+        0.07400291209332135
+      ],
+      [
+        "url_entropy",
+        0.05534457226621221
+      ],
+      [
+        "num_digits",
+        0.035938246418210154
+      ],
+      [
+        "digit_ratio",
+        0.03179057122823686
+      ],
+      [
+        "num_hyphens_url",
+        0.026912146567346768
+      ],
+      [
+        "bd_tld",
+        0.02467330184268294
+      ],
+      [
+        "tld_length",
+        0.020870401891765172
+      ],
+      [
+        "num_hyphens_host",
+        0.015426341800203436
+      ],
+      [
+        "is_https",
+        0.011277939603408931
+      ],
+      [
+        "vowel_ratio_host",
+        0.009524509684385478
+      ],
+      [
+        "letter_ratio",
+        0.009305175718410502
+      ],
+      [
+        "host_length",
+        0.0065888217444705745
+      ],
+      [
+        "keyword_count",
+        0.006189531605242437
+      ],
+      [
+        "host_entropy",
+        0.004063945160224037
+      ],
+      [
+        "longest_label_len",
+        0.0036392301908235915
+      ],
+      [
+        "query_length",
+        0.002564882571270755
+      ],
+      [
+        "num_query_params",
+        0.0020548433600979304
+      ],
+      [
+        "has_login_keyword",
+        0.0012143776027938205
+      ],
+      [
+        "num_underscores",
+        0.00046061296790502853
+      ],
+      [
+        "has_at",
+        0.0002866306868621537
+      ],
+      [
+        "num_equals",
+        0.00026742709065246366
+      ],
+      [
+        "suspicious_tld",
+        0.00020656300334993035
+      ],
+      [
+        "brand_in_host",
+        7.384126971187821e-05
+      ],
+      [
+        "has_ip_host",
+        0.0
+      ],
+      [
+        "has_port",
+        0.0
+      ],
+      [
+        "has_double_slash_path",
+        0.0
+      ],
+      [
+        "brand_in_url_not_host",
+        0.0
+      ],
+      [
+        "num_percent",
+        0.0
+      ]
+    ],
+    "localized_test_slice": {
+      "model": "Gradient Boosting",
+      "n_localized_test": 208,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "recall": 1.0
+    }
+  },
+  "host_only": {
+    "features": [
+      "host_length",
+      "num_dots_host",
+      "num_subdomains",
+      "num_hyphens_host",
+      "has_ip_host",
+      "is_https",
+      "has_port",
+      "tld_length",
+      "suspicious_tld",
+      "bd_tld",
+      "host_entropy",
+      "longest_label_len",
+      "brand_in_host",
+      "vowel_ratio_host"
+    ],
+    "models": {
+      "Logistic Regression": {
+        "accuracy": 0.9141666666666667,
+        "precision": 0.9662288930581614,
+        "recall": 0.8583333333333333,
+        "f1": 0.9090909090909091,
+        "auc": 0.9465979166666667,
+        "cv_f1_mean": 0.912964358704202,
+        "cv_f1_std": 0.007226730472791053,
+        "confusion_matrix": [
+          [
+            1164,
+            36
+          ],
+          [
+            170,
+            1030
+          ]
+        ]
+      },
+      "Random Forest": {
+        "accuracy": 0.9425,
+        "precision": 0.9569707401032702,
+        "recall": 0.9266666666666666,
+        "f1": 0.9415749364944962,
+        "auc": 0.9807496527777778,
+        "cv_f1_mean": 0.9423440375679885,
+        "cv_f1_std": 0.005917301106528153,
+        "confusion_matrix": [
+          [
+            1150,
+            50
+          ],
+          [
+            88,
+            1112
+          ]
+        ]
+      },
+      "Gradient Boosting": {
+        "accuracy": 0.9191666666666667,
+        "precision": 0.9614678899082569,
+        "recall": 0.8733333333333333,
+        "f1": 0.9152838427947598,
+        "auc": 0.9712930555555557,
+        "cv_f1_mean": 0.9249044875261998,
+        "cv_f1_std": 0.006689737688835405,
+        "confusion_matrix": [
+          [
+            1158,
+            42
+          ],
+          [
+            152,
+            1048
+          ]
+        ]
+      },
+      "XGBoost": {
+        "accuracy": 0.9508333333333333,
+        "precision": 0.9753954305799648,
+        "recall": 0.925,
+        "f1": 0.9495295124037639,
+        "auc": 0.9826368055555554,
+        "cv_f1_mean": 0.9494875958360742,
+        "cv_f1_std": 0.004053081889367284,
+        "confusion_matrix": [
+          [
+            1172,
+            28
+          ],
+          [
+            90,
+            1110
+          ]
+        ]
+      }
+    }
+  },
+  "general_to_bd": {
+    "n_train_general": 10962,
+    "n_test_bd": 1038,
+    "models": {
+      "Logistic Regression": {
+        "accuracy": 0.9865125240847784,
+        "precision": 1.0,
+        "recall": 0.9676674364896074,
+        "f1": 0.9835680751173709,
+        "confusion_matrix": [
+          [
+            605,
+            0
+          ],
+          [
+            14,
+            419
+          ]
+        ]
+      },
+      "Random Forest": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            605,
+            0
+          ],
+          [
+            0,
+            433
+          ]
+        ]
+      },
+      "Gradient Boosting": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            605,
+            0
+          ],
+          [
+            0,
+            433
+          ]
+        ]
+      }
+    }
+  }
+}

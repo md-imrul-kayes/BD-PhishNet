@@ -1,0 +1,84 @@
+{
+  "access_date": "2026-12-12",
+  "phishdb_raw_lines": 789054,
+  "openphish_raw_lines": 300,
+  "phishing_deduped_https": 732309,
+  "bd_localized_phishing_found": 433,
+  "general_phishing_pool": 731876,
+  "tranco_total": 1000000,
+  "tranco_bd_domains": 605,
+  "dataset_total": 12000,
+  "dataset_phishing": 6000,
+  "dataset_legitimate": 6000,
+  "dataset_bd_phishing": 433,
+  "dataset_general_phishing": 5567,
+  "dataset_bd_legit": 605,
+  "dataset_general_legit": 5395,
+  "bd_subset_total": 1038,
+  "bd_keyword_hits_top": [
+    [
+      "bd_tld_or_host",
+      201
+    ],
+    [
+      "-bd.",
+      94
+    ],
+    [
+      "bd-",
+      66
+    ],
+    [
+      "daraz",
+      21
+    ],
+    [
+      "mycash",
+      15
+    ],
+    [
+      "bangla",
+      11
+    ],
+    [
+      "bangladesh",
+      5
+    ],
+    [
+      "ebl",
+      5
+    ],
+    [
+      "sylhet",
+      4
+    ],
+    [
+      "evaly",
+      2
+    ],
+    [
+      "robi",
+      2
+    ],
+    [
+      "rupali",
+      2
+    ],
+    [
+      "ittefaq",
+      2
+    ],
+    [
+      "dhaka",
+      1
+    ],
+    [
+      "ific",
+      1
+    ],
+    [
+      "citybank",
+      1
+    ]
+  ]
+}

@@ -1,0 +1,360 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{amsmath}
+
+\begin{document}
+
+\title{BD-PhishNet: A Localized Dataset and Comparative Analysis for Phishing URL Detection}
+
+\author{
+\IEEEauthorblockN{Md. Imrul Kayes}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+American International University--Bangladesh (AIUB), Dhaka, Bangladesh\\
+22-49840-3@student.aiub.edu}
+\and
+\IEEEauthorblockN{Md. Shareare Pervez Opi}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+American International University--Bangladesh (AIUB), Dhaka, Bangladesh\\
+23-51130-1@student.aiub.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Phishing pages that imitate Bangladeshi services circulate through SMS and social
+media, yet public phishing datasets rarely mark which URLs actually target
+Bangladesh. We built BD-PhishNet, a 12,000-URL dataset assembled on
+12 December 2026 from the Phishing.Database active-link feed, the OpenPhish free
+feed, and the Tranco top-sites list. Of the 732,309 deduplicated phishing URLs
+we screened, only 433 carried a Bangladesh-localized signal---a \texttt{.bd}
+host, a \texttt{bd}-lookalike host pattern, or a Bangladeshi brand or place
+name---a small count that already hints at how thin localized coverage
+is in global feeds. We extracted 33 lexical features from the URL string alone and
+compared six classifiers. On the full-URL task, Random Forest, Gradient
+Boosting, and XGBoost all reached an F1-score of 1.000 on a held-out test set,
+a number we do not take at face value: legitimate URLs in our sources are
+mostly bare domains while phishing URLs carry long paths, so part of that
+score is collection bias rather than detection skill. When path and query
+features are removed and only host-level signals remain, XGBoost still obtains
+95.08\% accuracy (F1 = 0.950), and a model trained only on non-localized URLs
+classifies the Bangladesh-localized subset without error under the full feature
+set. The dataset, feature code, and experiment scripts are publicly released at
+\url{https://github.com/md-imrul-kayes/BD-PhishNet}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+phishing detection, URL classification, dataset, Bangladesh, machine learning,
+lexical features
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A student in Dhaka who receives an SMS about a locked mobile-banking account
+does not check the domain carefully. Neither, honestly, does anyone else. The
+link either looks close enough to the real service or it does not, and that
+judgment happens in a second or two. Phishing succeeds on exactly that margin.
+
+Machine learning detectors for phishing URLs are not new. Garera et al. showed
+back in 2007 that URL structure alone carries usable signal \cite{garera2007},
+and Ma et al. argued two years later that learned models could move beyond
+blacklists \cite{ma2009}. What is missing, at least for Bangladesh, is data
+that says which phishing URLs are aimed at Bangladeshi users in the first
+place. Global feeds list hundreds of thousands of active phishing links, but
+they do not label the target country. A detector trained and tested on such a
+feed may never be evaluated on a page imitating a local bank, a \texttt{.gov.bd}
+service, or a local e-commerce brand.
+
+This paper is a first step rather than a finished system. We asked three
+questions. How many Bangladesh-localized phishing URLs can actually be found
+in public feeds? How well do standard classifiers separate them from
+legitimate Bangladeshi and global sites using only the URL string? And how much
+of the resulting score survives once the easy path-length signal is taken
+away? The third question turned out to matter more than we expected.
+
+What we contribute is modest and specific: (i) a documented, reproducible
+12,000-URL dataset with a flagged Bangladesh-localized subset of 1,038 URLs;
+(ii) a comparison of six classifiers under three evaluation settings---full
+URL, host-only, and train-on-general/test-on-localized; and (iii) an explicit
+discussion of a collection bias that inflates full-URL scores, which we think
+more dataset papers should report.
+
+\section{Related Work}
+
+Early phishing detection relied on blacklists and on heuristics over page
+content. Garera et al. built a framework around URL and page features and
+measured how phishing kits reuse structure across campaigns \cite{garera2007}.
+Abu-Nimeh et al. compared machine learning techniques directly and found that
+the choice of classifier mattered less than the feature set \cite{abunimeh2007},
+a finding our results broadly agree with. Ma et al. shifted attention to
+lexical features of the URL itself---host, path, and token patterns---and
+showed that suspicious URLs can be flagged before any page is fetched
+\cite{ma2009}. That property is why we restrict ourselves to the URL string:
+no page content, no WHOIS lookups, nothing that requires visiting a live
+phishing site.
+
+Later work refined the feature engineering. Mohammad et al. used a
+self-structuring neural network over website features \cite{mohammad2014}.
+Sahingoz et al. extracted word-based features from URLs and reported strong
+results with Random Forest \cite{sahingoz2019}. Gupta et al. focused on
+lexical features in a real-time setting \cite{gupta2021}, which is close to
+our setting, though their data is not localized. Benchmarking studies have
+warned that reported accuracies across papers are rarely comparable because
+datasets differ so much \cite{elaassal2020}; Karim et al. and others continue
+to push hybrid URL models on the same public corpora \cite{karim2023}, and
+deep learning variants such as DEPHIDES report further gains
+\cite{sahingoz2024}. We deliberately stay with classical models---Logistic
+Regression, Naive Bayes, SVM, Random Forest \cite{breiman2001}, Gradient
+Boosting, and XGBoost \cite{chen2016}---because with a localized subset of
+this size, a deep model would mostly memorize.
+
+For legitimate URLs we use the Tranco ranking \cite{tranco2019}, which was
+designed to be harder to manipulate than older top-sites lists. Phishing URLs
+come from community and industry feeds of the kind PhishTank pioneered
+\cite{phishtank} and OpenPhish maintains \cite{openphish}. In Bangladesh,
+Hassan et al. recently applied an ensemble stacking model to phishing site
+detection at ICCIT 2024 \cite{hassan2024}, but they trained on the UCI
+dataset; to our knowledge no published dataset isolates Bangladesh-targeted
+phishing URLs, which is the gap we address.
+
+\section{Dataset Construction}
+
+\subsection{Sources}
+All data were collected on 12 December 2026. The phishing pool combines the
+Phishing.Database active-links file (789,054 lines at access) with the
+OpenPhish free feed (300 URLs). After keeping only \texttt{http}/\texttt{https}
+URLs and removing duplicates, 732,309 phishing URLs remained. Legitimate URLs
+come from the Tranco top-1M list. We took every \texttt{.bd} domain in that
+list---605 of them, including \texttt{gov.bd} services, universities, banks,
+and news sites---and sampled the rest from the top 100,000 ranks. The Tranco file we
+downloaded on 12 December 2026 is dated 10 December 2026.
+
+\subsection{Identifying Bangladesh-localized phishing}
+A phishing URL was flagged as localized if its host ended in \texttt{.bd}, if
+the host contained a \texttt{bd}-lookalike pattern (for example a label ending
+in \texttt{-bd}), or if a token in the URL matched a curated list of
+Bangladeshi brands and place names: mobile financial services, banks,
+telecom operators, e-commerce brands, and city names. Token matching matters
+here. Our first pass used substring matching and produced nonsense---the
+keyword \texttt{ific} matched inside ``verification'' thousands of times, and
+\texttt{robi} matched ``robinhood''. We switched to token-level matching and
+dropped ambiguous keywords such as \texttt{nid} (which mostly matched Rakuten
+login paths) and \texttt{eid}. The count fell from an inflated 17,469 to 433.
+That smaller number is the honest one.
+
+Two observations from the 433 are worth stating plainly. First, a large share
+are compromised Bangladeshi websites---university and \texttt{.gov.bd} hosts
+with phishing kits uploaded into subdirectories---rather than pages imitating
+Bangladeshi brands. Second, brand imitation of mobile financial services is
+almost absent from the feed: we found no URL containing the token
+\texttt{nagad} and only two containing \texttt{bkash}, both buried inside
+random session strings rather than brand impersonation. Either such attacks
+circulate through channels these feeds do not see, or they are short-lived
+enough to escape collection. We cannot distinguish those explanations with
+this data, and we flag it as a limitation rather than guessing.
+
+\subsection{Final composition}
+The released dataset contains 12,000 URLs, balanced between 6,000 phishing
+and 6,000 legitimate. The phishing half includes all 433 localized URLs plus
+5,567 sampled general phishing URLs. The legitimate half includes the 605
+Tranco \texttt{.bd} domains plus 5,395 sampled general domains. Each row
+carries a \texttt{localized\_bd} flag and its source, so the 1,038-URL
+localized subset (433 phishing, 605 legitimate) can be studied on its own.
+Legitimate URLs are stored as \texttt{https://www.<domain>/}; we return to
+the consequences of that choice in Section~V.
+
+\begin{table}[t]
+\caption{Dataset composition}
+\label{tab:dataset}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+ & Phishing & Legitimate & Total \\
+\midrule
+Bangladesh-localized & 433 & 605 & 1,038 \\
+General & 5,567 & 5,395 & 10,962 \\
+\midrule
+Total & 6,000 & 6,000 & 12,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}
+
+\subsection{Features}
+We extracted 33 features from the URL string: lengths of the full URL, host,
+path, and query; counts of dots, subdomains, hyphens, digits, and special
+characters; digit and letter ratios; presence of \texttt{@}, an IP-address
+host, a port, and double slashes in the path; HTTPS use; TLD length, whether
+the TLD is in a suspicious set, and whether the host ends in \texttt{.bd};
+Shannon entropy of host and URL; longest host label; whether a known brand
+name appears in the host or only elsewhere in the URL; counts of
+credential-related keywords (\texttt{login}, \texttt{verify}, \texttt{otp},
+and similar); and vowel ratio of the host. No feature requires resolving the
+domain or fetching the page.
+
+\subsection{Models and evaluation}
+Six classifiers were compared: Logistic Regression, Gaussian Naive Bayes,
+SVM with an RBF kernel, Random Forest (300 trees), Gradient Boosting, and
+XGBoost (300 trees, depth 6, learning rate 0.1). Features were standardized
+for the linear and kernel models. Each experiment uses a stratified 80/20
+train--test split with a fixed seed, and we additionally report 5-fold
+cross-validated F1 on the training portion. Metrics are accuracy, precision,
+recall, F1, and ROC AUC on the held-out test set.
+
+Three settings were run. The \emph{main} setting trains and tests on the full
+12,000 URLs. The \emph{localized} setting uses only the 1,038 flagged URLs.
+The \emph{host-only} setting drops every path, query, and whole-URL feature,
+leaving 15 host-level features; this is our control for collection bias.
+Finally, a \emph{generalization} setting trains on the 10,962 non-localized
+URLs and tests on all 1,038 localized ones, which mimics deploying a global
+detector in Bangladesh without local training data.
+
+\section{Results}
+
+Table~\ref{tab:main} shows the main setting. Tree ensembles separate the
+classes perfectly on the test set, and even Logistic Regression reaches
+F1 = 0.991. Taken alone, these numbers would look like a solved problem.
+They are not. Random Forest feature importance explains why: path length
+(0.227), URL length (0.163), path depth (0.116), special-character count
+(0.105), and URL entropy (0.091) dominate. Our legitimate URLs are bare
+domains with no path at all, while phishing URLs from the feeds carry long
+paths and query strings. The classifier is partly learning ``has a path''
+rather than ``is phishing''. Any paper reporting near-perfect scores from
+similarly collected data should be read with that in mind.
+
+\begin{table}[t]
+\caption{Main setting: 12,000 URLs, held-out test set of 2,400}
+\label{tab:main}
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 & AUC \\
+\midrule
+Logistic Regression & 0.991 & 1.000 & 0.982 & 0.991 & 0.999 \\
+Naive Bayes & 0.998 & 0.997 & 1.000 & 0.998 & 0.999 \\
+SVM (RBF) & 0.994 & 0.996 & 0.993 & 0.994 & 0.999 \\
+Random Forest & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+Gradient Boosting & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+XGBoost & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The host-only control gives a more believable picture
+(Table~\ref{tab:host}). XGBoost leads at 95.08\% accuracy and F1 = 0.950,
+Random Forest follows at 94.25\%, and Logistic Regression drops to 91.42\%
+with recall of only 0.858---it misses roughly one phishing URL in seven when
+it cannot see the path. The gap between the two tables, about five points of
+accuracy, is our estimate of how much the full-URL score is inflated by
+collection bias in this dataset.
+
+\begin{table}[t]
+\caption{Host-only features (15), same test split}
+\label{tab:host}
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 & AUC \\
+\midrule
+Logistic Regression & 0.914 & 0.966 & 0.858 & 0.909 & 0.947 \\
+Random Forest & 0.943 & 0.957 & 0.927 & 0.942 & 0.981 \\
+Gradient Boosting & 0.919 & 0.962 & 0.873 & 0.915 & 0.971 \\
+XGBoost & 0.951 & 0.975 & 0.925 & 0.950 & 0.983 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the localized subset alone (208 test URLs), Gradient Boosting is perfect
+and the remaining models sit between F1 = 0.983 (Logistic Regression) and
+0.994. In the generalization setting, Random Forest and Gradient Boosting
+trained only on non-localized data classify all 1,038 localized URLs
+correctly under the full feature set, while Logistic Regression misses 14 of
+the 433 localized phishing URLs (recall 0.968, F1 = 0.984). We read this
+cautiously: it suggests localized URLs are not structurally unusual compared
+with global phishing, but the same path-length bias applies, so the perfect
+scores should not be quoted without the host-only context.
+Fig.~\ref{fig:roc} shows ROC curves for the main setting, and
+Fig.~\ref{fig:imp} the Random Forest importances discussed above.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/roc_main.png}
+\caption{ROC curves on the main test set. Curves overlap near the corner;
+see the host-only results for a less saturated comparison.}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/importance_main.png}
+\caption{Random Forest feature importances. Path-related features dominate,
+which reflects how the two classes were collected.}
+\label{fig:imp}
+\end{figure}
+
+\section{Discussion and Limitations}
+
+The most useful result here may be the negative one: global feeds contain
+very little Bangladesh-targeted phishing. Screening 732,309 active phishing
+URLs produced 433 localized candidates, and many of those are compromised
+local hosts rather than brand impersonation. A Bangladeshi user is far more
+likely to meet a fake mobile-banking page through a forwarded message than
+through anything these feeds capture. Building a genuinely localized dataset
+will probably require collecting reported URLs from local sources---banks,
+the national CERT, university IT teams---with appropriate permission.
+% AUTHOR CHECK: decide whether to approach AIUB IT / BGD e-GOV CIRT for
+% reported URLs before the next revision.
+
+The collection bias deserves emphasis because it is easy to miss. Legitimate
+top-site lists give domains; phishing feeds give full URLs. Mixing the two
+creates a shortcut feature. We mitigated it with the host-only control, but a
+cleaner fix is legitimate URLs with realistic paths, for example sampled from
+a web crawl of the same \texttt{.bd} domains. That is the first item on our
+list for a revised dataset.
+
+The remaining limitations are easy to state. Labels inherit any errors in the
+source feeds. The localized flag depends on a hand-built keyword list, so
+some localized URLs are certainly missed and a few flagged ones may be
+coincidental. The dataset is a single-day snapshot; phishing URLs churn
+quickly, and a temporal split would test durability better than our random
+split. Finally, we evaluate detection only---no attempt is made to measure
+how the models behave at the very low false-positive rates a browser warning
+would require.
+
+\section{Conclusion}
+
+BD-PhishNet packages 12,000 labeled URLs with a flagged
+Bangladesh-localized subset, built entirely from public sources with the
+collection process documented end to end. Standard classifiers perform well,
+but the honest headline is the host-only result---XGBoost at 95.08\%
+accuracy---together with the finding that localized phishing is scarce in
+global feeds. We hope the dataset gives other Bangladeshi researchers a
+starting point that does not require pretending the UCI corpus is local data.
+Next steps are path-bearing legitimate URLs, a temporal evaluation split, and
+locally reported phishing URLs collected with permission.
+
+% AUTHOR CHECK: add an Acknowledgment section here if a supervisor
+% should be thanked.
+
+\begin{thebibliography}{00}
+\bibitem{garera2007} S. Garera, N. Provos, M. Chew, and A. D. Rubin, ``A framework for detection and measurement of phishing attacks,'' in \emph{Proc. 2007 ACM Workshop on Recurring Malcode (WORM)}, 2007, pp. 1--8, doi: 10.1145/1314389.1314391.
+\bibitem{abunimeh2007} S. Abu-Nimeh, D. Nappa, X. Wang, and S. Nair, ``A comparison of machine learning techniques for phishing detection,'' in \emph{Proc. Anti-Phishing Working Groups 2nd Annual eCrime Researchers Summit}, 2007, pp. 60--69, doi: 10.1145/1299015.1299021.
+\bibitem{ma2009} J. Ma, L. K. Saul, S. Savage, and G. M. Voelker, ``Beyond blacklists: learning to detect malicious web sites from suspicious URLs,'' in \emph{Proc. 15th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2009, pp. 1245--1254, doi: 10.1145/1557019.1557153.
+\bibitem{mohammad2014} R. Mohammad, F. Thabtah, and T. L. McCluskey, ``Predicting phishing websites based on self-structuring neural network,'' \emph{Neural Computing and Applications}, vol. 25, no. 2, pp. 443--458, 2014, doi: 10.1007/s00521-013-1490-z.
+\bibitem{sahingoz2019} O. K. Sahingoz, E. Buber, O. Demir, and B. Diri, ``Machine learning based phishing detection from URLs,'' \emph{Expert Systems with Applications}, vol. 117, pp. 345--357, 2019, doi: 10.1016/j.eswa.2018.09.029.
+\bibitem{gupta2021} B. B. Gupta \emph{et al.}, ``A novel approach for phishing URLs detection using lexical based machine learning in a real-time environment,'' \emph{Computer Communications}, vol. 175, pp. 47--57, 2021, doi: 10.1016/j.comcom.2021.04.023.
+\bibitem{elaassal2020} A. El Aassal, S. Baki, A. Das, and R. M. Verma, ``An in-depth benchmarking and evaluation of phishing detection research for security needs,'' \emph{IEEE Access}, vol. 8, pp. 22170--22192, 2020, doi: 10.1109/ACCESS.2020.2969780.
+\bibitem{karim2023} A. Karim, M. Shahroz, K. Mustofa, S. B. Belhaouari, and S. R. K. Joga, ``Phishing detection system through hybrid machine learning based on URL,'' \emph{IEEE Access}, vol. 11, pp. 36805--36822, 2023, doi: 10.1109/ACCESS.2023.3252366.
+\bibitem{sahingoz2024} O. K. Sahingoz, E. Buber, and E. Kugu, ``DEPHIDES: deep learning based phishing detection system,'' \emph{IEEE Access}, vol. 12, pp. 8052--8070, 2024, doi: 10.1109/ACCESS.2024.3352629.
+\bibitem{hassan2024} M. M. Hassan, A. Ullah, A. Chakraborty, N. Sarker, and B. K. S. Roy, ``Enhancing the cyber security using ensemble stacking model for phishing sites detection with hyperparameter tuning,'' in \emph{2024 27th Int. Conf. Computer and Information Technology (ICCIT)}, Cox's Bazar, Bangladesh, 2024, pp. 1809--1814, doi: 10.1109/ICCIT64611.2024.11022560.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: a scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
+\bibitem{tranco2019} V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczynski, and W. Joosen, ``Tranco: a research-oriented top sites ranking hardened against manipulation,'' in \emph{Proc. 26th Annual Network and Distributed System Security Symposium (NDSS)}, 2019, doi: 10.14722/ndss.2019.23386.
+\bibitem{phishtank} Cisco Talos Intelligence Group, ``PhishTank,'' community phishing-site database. [Online]. Available: https://www.phishtank.com
+\bibitem{openphish} OpenPhish, ``OpenPhish phishing feed.'' [Online]. Available: https://openphish.com
+\end{thebibliography}
+
+\end{document}
